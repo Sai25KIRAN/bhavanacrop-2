@@ -1,0 +1,89 @@
+<div class="container">
+  <div class="add-ticket-section">
+    <h2>Support Tickets</h2>
+    <button (click)="showAddForm = !showAddForm" class="btn primary">
+      {{ showAddForm ? 'Cancel' : 'Add New Ticket' }}
+    </button>
+  </div>
+
+  <div *ngIf="showAddForm" class="card form-card">
+    <form [formGroup]="addTicketForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input id="title" formControlName="title" placeholder="e.g., Cannot submit form" />
+        <div *ngIf="addTicketForm.get('title')?.invalid && addTicketForm.get('title')?.touched" class="error">
+          Title must be at least 5 characters.
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" formControlName="description" placeholder="Provide detailed information..."></textarea>
+         <div *ngIf="addTicketForm.get('description')?.invalid && addTicketForm.get('description')?.touched" class="error">
+          Description is required.
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="priority">Priority</label>
+        <select id="priority" formControlName="priority">
+          <option *ngFor="let p of priorities" [value]="p">{{ p }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="assignedTo">Assign To</label>
+        <select id="assignedTo" formControlName="assignedTo">
+          <option *ngFor="let user of users" [value]="user">{{ user }}</option>
+        </select>
+      </div>
+      <button type="submit" [disabled]="addTicketForm.invalid" class="btn submit">Create Ticket</button>
+    </form>
+  </div>
+
+  <div class="card filter-card" [formGroup]="filterForm">
+    <h3>Filter Tickets</h3>
+    <div class="filter-controls">
+      <div class="form-group">
+        <label for="filterPriority">By Priority</label>
+        <select id="filterPriority" formControlName="priority">
+          <option value="All">All</option>
+          <option *ngFor="let p of priorities" [value]="p">{{ p }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filterUser">By User</label>
+        <select id="filterUser" formControlName="assignedTo">
+          <option value="All">All</option>
+          <option *ngFor="let user of users" [value]="user">{{ user }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticket-list">
+    <div *ngIf="(filteredTickets$ | async) as tickets; else loading">
+      <div *ngIf="tickets.length > 0; else noTickets">
+        <div *ngFor="let ticket of tickets" class="card ticket-card">
+          <div class="ticket-header">
+            <span class="ticket-title">#{{ ticket.id }} - {{ ticket.title }}</span>
+            <span class="ticket-priority" [ngClass]="'priority-' + ticket.priority.toLowerCase()">
+              {{ ticket.priority }}
+            </span>
+          </div>
+          <p class="ticket-description">{{ ticket.description }}</p>
+          <div class="ticket-footer">
+            <span>Status: <strong>{{ ticket.status }}</strong></span>
+            <span>Assigned to: <strong>{{ ticket.assignedTo }}</strong></span>
+            <span>Created: <strong>{{ ticket.createdDate | date:'short' }}</strong></span>
+          </div>
+        </div>
+      </div>
+      <ng-template #noTickets>
+        <div class="card no-tickets">
+          <p>No tickets match the current filters.</p>
+        </div>
+      </ng-template>
+    </div>
+    <ng-template #loading>
+      <p>Loading tickets...</p>
+    </ng-template>
+  </div>
+</div>
